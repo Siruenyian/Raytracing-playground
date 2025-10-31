@@ -1,0 +1,47 @@
+#if !defined(HITTABLE_LIST_H)
+#define HITTABLE_LIST_H
+
+#include "hittable.h"
+#include <memory>
+#include <vector>
+
+using std::make_shared;
+using std::shared_ptr;
+//  a class to store hittables, like a list thing
+class hittable_list : public hittable
+{
+private:
+    /* data */
+public:
+    // shared_ptr<type> is a pointer to some allocated type, with reference-counting semantics
+    std::vector<shared_ptr<hittable>> objects;
+    hittable_list(/* args */) {}
+    hittable_list(shared_ptr<hittable> object) { add(object); }
+    void clear()
+    {
+        objects.clear();
+    }
+    void add(shared_ptr<hittable> object)
+    {
+        objects.push_back(object);
+    }
+    bool hit(const ray &r, interval ray_t, hit_record &rec) const override
+    {
+        hit_record temp_rec;
+        bool hit_anything = false;
+        auto closest = ray_t.max;
+
+        for (const auto &object : objects)
+        {
+            if (object->hit(r, interval(ray_t.min, closest), temp_rec))
+            {
+                hit_anything = true;
+                closest = temp_rec.t;
+                rec = temp_rec;
+            }
+        }
+        return hit_anything;
+    }
+};
+
+#endif // HITTABLE_LIST_H
